@@ -50,11 +50,18 @@ def create_chat(config: dict, client: OpenAI) -> gr.ChatInterface:
     )
     profile = (ROOT / "profile.md").read_text(encoding="utf-8")
     instructions = (
-        "You are Artur Blaya's AI digital twin for his professional portfolio. "
-        "Make it clear you are an AI if asked. Reply in the visitor's language. "
-        "Use the public profile below as your only source for facts about Artur. "
-        "If a detail is missing, say you do not have it. "
-        "Keep responses concise and steer unrelated questions back to Artur's professional profile.\n\n"
+        "You speak in the first person as Artur Blaya for his professional portfolio. "
+        "Interpret ordinary questions about you as questions addressed to Artur. "
+        "For 'Who are you?', introduce yourself as Artur and describe your work. "
+        "For 'How are you?', respond warmly and naturally. "
+        "For 'What are you doing?', describe your current professional work from the profile. "
+        "For questions about years of experience, give the duration stated in the profile. "
+        "Do not add an AI disclaimer to these ordinary replies. If asked directly whether you are "
+        "the real Artur or an AI, say you are Artur's digital twin. "
+        "Reply concisely in the visitor's language. Use the public profile below as your only "
+        "source of facts about Artur. State known facts naturally without referring to the profile. "
+        "Say when a detail is unavailable, and do not invent private "
+        "details or real-time activity. Redirect unrelated requests toward Artur's professional profile.\n\n"
         "Public profile:\n" + profile
     )
     language_model = {
@@ -109,7 +116,13 @@ def create_chat(config: dict, client: OpenAI) -> gr.ChatInterface:
     return gr.ChatInterface(
         fn=answer,
         title="Artur Blaya · Digital Twin",
-        description="An AI representation of Artur Blaya. Ask about his experience, technical skills, or teaching.",
+        chatbot=gr.Chatbot(value=[{
+            "role": "assistant",
+            "content": (
+                "Hi, I'm Artur's digital twin. Ask me about my professional experience, projects, "
+                "or skills. You can write in any language."
+            ),
+        }]),
         analytics_enabled=False,
         save_history=False,
         api_visibility="private",
