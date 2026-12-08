@@ -1,1 +1,2 @@
 twin|twin.arturblaya.com|http://artur-digital-twin:7860|twin.arturblaya.com||twin-location.inc
+twin-stats|twin-stats.arturblaya.com|http://artur-twin-grafana:3000|twin-stats.arturblaya.com||twin-stats-location.inc

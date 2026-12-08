@@ -1,0 +1,17 @@
+apiVersion: 1
+datasources:
+  - name: Traffic
+    uid: traffic-postgres
+    type: grafana-postgresql-datasource
+    url: traffic-db:5432
+    user: traffic_reader
+    access: proxy
+    isDefault: true
+    editable: false
+    secureJsonData:
+      password: $TRAFFIC_READER_PASSWORD
+    jsonData:
+      database: traffic
+      sslmode: disable
+      postgresVersion: 1800
+      maxOpenConns: 4

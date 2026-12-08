@@ -1,0 +1,48 @@
+{
+  "uid": "twin-traffic",
+  "title": "Digital Twin Traffic",
+  "timezone": "utc",
+  "schemaVersion": 41,
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Chat requests and estimated unique visitors",
+      "description": "UTC. Up to 48 hours shows hourly buckets. Longer ranges show daily buckets. Unique visitors are distinct client IPs per bucket, not individual people. Chart range is limited to 30 days.",
+      "gridPos": {
+        "h": 15,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "traffic-postgres"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "traffic-postgres"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH bounds AS (\n  SELECT $__timeFrom()::timestamptz AS since, $__timeTo()::timestamptz AS until\n), selected AS (\n  SELECT since, until, CASE WHEN until - since > interval '48 hours' THEN 'day' ELSE 'hour' END AS grain\n  FROM bounds\n)\nSELECT series.bucket AS time,\n       coalesce(traffic.requests, 0) AS \"Requests\",\n       coalesce(traffic.visitors, 0) AS \"Unique visitors (estimated)\"\nFROM selected\nCROSS JOIN LATERAL generate_series(\n  greatest(date_trunc(selected.grain, selected.since, 'UTC'), date_trunc(selected.grain, now() - interval '30 days', 'UTC')),\n  date_trunc(selected.grain, least(selected.until, now()), 'UTC'),\n  CASE WHEN selected.grain = 'day' THEN interval '24 hours' ELSE interval '1 hour' END\n) AS series(bucket)\nLEFT JOIN reporting.traffic ON traffic.grain = selected.grain AND traffic.bucket = series.bucket\nORDER BY time"
+        }
+      ]
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import gradio as gr
 from openai import OpenAI, OpenAIError
 
 from limits import UsageLimits
+from traffic import record_submission
 
 ROOT = Path(__file__).resolve().parent
 logger = logging.getLogger(__name__)
@@ -63,11 +64,13 @@ def create_chat(config: dict, client: OpenAI) -> gr.ChatInterface:
     }
 
     def answer(message: str, history: list[dict], request: gr.Request) -> str:
+        ip = client_ip(request, config["server"]["trust_proxy"])
+        record_submission(ip)
         message = message.strip()
         if not message or len(message) > chat["max_message_chars"]:
             return f"Please enter a message of up to {chat['max_message_chars']} characters."
 
-        if not limits.allow_message(client_ip(request, config["server"]["trust_proxy"])):
+        if not limits.allow_message(ip):
             return "Too many messages. Please try again in a minute."
         if not limits.reserve_generation():
             return "The daily limit has been reached. Please try again tomorrow."

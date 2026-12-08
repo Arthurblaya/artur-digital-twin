@@ -3,6 +3,8 @@ services:
     build: .
     command: ["--behind-proxy"]
     environment:
+      TRAFFIC_DB_HOST: traffic-db
+      TRAFFIC_WRITER_PASSWORD: ${TRAFFIC_WRITER_PASSWORD:?Set TRAFFIC_WRITER_PASSWORD}
       OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY in .env or in the server environment}
     restart: unless-stopped
     security_opt:
@@ -10,6 +12,7 @@ services:
     volumes:
       - daily-quota:/app/data
     networks:
+      traffic:
       public_proxy:
         aliases:
           - artur-digital-twin
@@ -20,10 +23,57 @@ services:
       retries: 3
       start_period: 15s
 
+  traffic-db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: traffic
+      POSTGRES_PASSWORD: ${TRAFFIC_DB_PASSWORD:?Set TRAFFIC_DB_PASSWORD}
+      TRAFFIC_WRITER_PASSWORD: ${TRAFFIC_WRITER_PASSWORD:?Set TRAFFIC_WRITER_PASSWORD}
+      TRAFFIC_READER_PASSWORD: ${TRAFFIC_READER_PASSWORD:?Set TRAFFIC_READER_PASSWORD}
+    restart: unless-stopped
+    networks: [traffic]
+    volumes:
+      - traffic-data:/var/lib/postgresql
+      - ./monitoring/database:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "traffic"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SERVER_ROOT_URL: https://twin-stats.arturblaya.com/
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      TRAFFIC_READER_PASSWORD: ${TRAFFIC_READER_PASSWORD:?Set TRAFFIC_READER_PASSWORD}
+    restart: unless-stopped
+    depends_on:
+      traffic-db:
+        condition: service_healthy
+    networks:
+      traffic:
+      public_proxy:
+        aliases:
+          - artur-twin-grafana
+    ports:
+      - "127.0.0.1:3300:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+
 volumes:
   daily-quota:
+  traffic-data:
+  grafana-data:
 
 networks:
+  traffic:
+    internal: true
   public_proxy:
     external: true
     name: artur-blaya-public-network
