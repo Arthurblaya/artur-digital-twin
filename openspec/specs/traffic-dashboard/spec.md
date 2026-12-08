@@ -33,3 +33,19 @@ The dashboard SHALL expose only a fixed Grafana chart and aggregate counts witho
 
 - **WHEN** the analytics store cannot accept a submission
 - **THEN** the conversation proceeds independently of recording the metric
+
+### Requirement: Consistent reporting scope
+
+The chart SHALL count only chat submissions that reach the Python callback, including submissions rejected by input validation or rate limits.
+
+#### Scenario: A visitor loads the page without submitting
+
+- **WHEN** a visitor loads static assets or only views the chat page
+- **THEN** the request and unique-client counts do not increase
+
+#### Scenario: The client address is unavailable
+
+- **WHEN** a chat submission has no recognized address
+- **THEN** the request count increases without increasing the unique-client count
+
+Distinct IP counts estimate clients, not individual people. Shared networks can undercount visitors and changing IPs can overcount them. Collection begins when the analytics stack is deployed.
