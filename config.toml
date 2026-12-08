@@ -3,6 +3,7 @@ model = "gpt-6-luna"
 reasoning_effort = "none"
 max_input_tokens = 6000
 max_output_tokens = 600
+scope_max_output_tokens = 80
 timeout_seconds = 20
 
 [chat]

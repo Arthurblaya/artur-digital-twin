@@ -38,7 +38,7 @@ The application SHALL scope chat history to the visitor's session and keep chat 
 #### Scenario: A message is processed
 
 - **WHEN** a visitor submits a message
-- **THEN** OpenAI receives the input needed to count tokens and generate an answer, and the generation request sets `store=False`
+- **THEN** OpenAI receives the input needed to classify scope and, for accepted requests, to count tokens and generate an answer. The classification and answer requests set `store=False`
 - **AND** PostgreSQL receives neither the message content nor the session identifier
 
 ### Requirement: Privacy-preserving traffic reporting

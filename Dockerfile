@@ -9,7 +9,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && mkdir /app/data \
     && chown app:app /app/data
 
-COPY app.py limits.py traffic.py config.toml profile.md ./
+COPY app.py limits.py scope.py traffic.py config.toml profile.md ./
 USER app
 EXPOSE 7860
 
