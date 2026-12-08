@@ -1,0 +1,5 @@
+schema: spec-driven
+
+context: |
+  Keep the application deployable as a single Python container.
+  Version non-secret settings. Keep API credentials in the server environment.

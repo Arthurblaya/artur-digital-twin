@@ -1,0 +1,21 @@
+[openai]
+model = "gpt-6-luna"
+reasoning_effort = "none"
+max_input_tokens = 6000
+max_output_tokens = 600
+timeout_seconds = 20
+
+[chat]
+max_message_chars = 2000
+history_turns = 4
+queue_size = 20
+
+[limits]
+messages_per_minute_per_ip = 5
+generations_per_day = 200
+quota_file = "data/daily-quota.json"
+
+[server]
+host = "0.0.0.0"
+port = 7860
+trust_proxy = false

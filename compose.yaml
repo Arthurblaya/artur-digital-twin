@@ -1,0 +1,29 @@
+services:
+  twin:
+    build: .
+    command: ["--behind-proxy"]
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:?Set OPENAI_API_KEY in .env or in the server environment}
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - daily-quota:/app/data
+    networks:
+      public_proxy:
+        aliases:
+          - artur-digital-twin
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:7860/', timeout=5).close()"]
+      interval: 30s
+      timeout: 6s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  daily-quota:
+
+networks:
+  public_proxy:
+    external: true
+    name: artur-blaya-public-network
