@@ -93,7 +93,7 @@
 }
 
 #twin-composer textarea {
-  font-size: 1rem;
+  font-size: max(1rem, 16px);
 }
 
 #twin-composer textarea::placeholder {
@@ -148,4 +148,18 @@
 
 #twin-starters button:hover {
   background: var(--background-fill-secondary);
+}
+
+@media (max-height: 34rem) {
+  #twin-shell {
+    padding-block: 0 0.5rem;
+  }
+
+  .twin-header {
+    padding-bottom: 0.2rem;
+  }
+
+  #twin-transcript {
+    height: clamp(8rem, calc(100svh - 17rem), 17rem) !important;
+  }
 }

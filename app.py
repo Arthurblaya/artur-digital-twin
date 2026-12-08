@@ -147,6 +147,7 @@ def create_chat(config: dict, client: OpenAI) -> gr.Blocks:
                 lines=1,
                 max_lines=5,
                 submit_btn=True,
+                autofocus=False,
                 render=False,
             )
             gr.ChatInterface(
@@ -162,10 +163,11 @@ def create_chat(config: dict, client: OpenAI) -> gr.Blocks:
                     label="Conversation",
                     show_label=False,
                     elem_id="twin-transcript",
-                    height="clamp(15rem, calc(100dvh - 21rem), 43rem)",
+                    height="clamp(15rem, calc(100svh - 21rem), 43rem)",
                     buttons=["copy"],
                 ),
                 textbox=composer,
+                autofocus=False,
                 analytics_enabled=False,
                 save_history=False,
                 api_visibility="private",

@@ -117,3 +117,9 @@ The chat SHALL present a centered conversation, a clear message composer, and pr
 
 - **WHEN** the visitor selects a suggested professional question
 - **THEN** the text appears in the composer without a model request until the visitor submits it
+
+#### Scenario: An embedded visitor opens the chat on a touch device
+
+- **WHEN** a visitor opens the embedded chat
+- **THEN** the message composer does not request focus automatically
+- **AND** the layout adapts to a short frame without requiring the visitor to activate the keyboard to read the greeting
