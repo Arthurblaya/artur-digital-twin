@@ -1,0 +1,151 @@
+.gradio-container.gradio-container {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse at 50% 0, color-mix(in srgb, var(--color-accent) 9%, transparent), transparent 36rem),
+    var(--body-background-fill);
+}
+
+.gradio-container > .main {
+  padding-inline: clamp(0.75rem, 3vw, 2rem);
+}
+
+#twin-shell {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding: clamp(0.25rem, 3vw, 2rem) clamp(0rem, 2vw, 1rem) 1rem;
+}
+
+.twin-header,
+.twin-brand {
+  display: flex;
+  align-items: center;
+}
+
+.twin-header {
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 0 1rem;
+}
+
+.twin-brand {
+  gap: 0.75rem;
+}
+
+.twin-monogram {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.9rem;
+  background: var(--button-primary-background-fill);
+  color: var(--button-primary-text-color);
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+
+.twin-brand h1 {
+  margin: 0;
+  color: var(--body-text-color);
+  font-size: clamp(1.05rem, 3vw, 1.35rem);
+  font-weight: 720;
+  line-height: 1.16;
+}
+
+.twin-brand p {
+  margin: 0.2rem 0 0;
+  color: var(--body-text-color-subdued);
+  font-size: 0.84rem;
+}
+
+.twin-portfolio {
+  color: var(--body-text-color);
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-color-primary);
+  border-radius: 0.75rem;
+}
+
+.twin-portfolio:hover {
+  background: var(--background-fill-secondary);
+}
+
+.twin-portfolio:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+#twin-transcript {
+  border-radius: 1.25rem;
+  background: var(--background-fill-primary);
+}
+
+#twin-transcript .message {
+  max-width: min(94%, 38rem);
+}
+
+#twin-composer {
+  border-radius: 1.1rem;
+}
+
+#twin-composer textarea {
+  font-size: 1rem;
+}
+
+#twin-composer textarea::placeholder {
+  color: var(--body-text-color-subdued);
+  opacity: 1;
+}
+
+#twin-composer:focus-within {
+  outline: 2px solid var(--input-border-color-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .twin-header {
+    padding-bottom: 0.6rem;
+  }
+
+  #twin-transcript {
+    border-radius: 1rem;
+  }
+}
+
+#twin-composer label {
+  border-radius: 1.1rem;
+}
+
+#twin-composer [data-testid="submit-button"] {
+  width: 2rem;
+  height: 2rem;
+  background: var(--button-primary-background-fill);
+  color: var(--button-primary-text-color);
+}
+
+#twin-composer [data-testid="submit-button"] svg {
+  color: inherit;
+}
+
+#twin-starters {
+  gap: 0.45rem;
+}
+
+#twin-starters button {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--border-color-primary);
+  border-radius: 999px;
+  background: var(--background-fill-primary);
+  color: var(--body-text-color);
+  font-size: 0.82rem;
+}
+
+#twin-starters button:hover {
+  background: var(--background-fill-secondary);
+}

@@ -40,7 +40,7 @@ def client_ip(request: gr.Request, trust_proxy: bool) -> str:
         return "unknown"
 
 
-def create_chat(config: dict, client: OpenAI) -> gr.ChatInterface:
+def create_chat(config: dict, client: OpenAI) -> gr.Blocks:
     model = config["openai"]
     chat = config["chat"]
     limits_config = config["limits"]
@@ -123,20 +123,67 @@ def create_chat(config: dict, client: OpenAI) -> gr.ChatInterface:
 
         return response.output_text or "I couldn't generate a complete answer. Please try a shorter question."
 
-    return gr.ChatInterface(
-        fn=answer,
-        title="Artur Blaya · Digital Twin",
-        chatbot=gr.Chatbot(value=[{
-            "role": "assistant",
-            "content": (
-                "Hi, I'm Artur's digital twin. Ask me about my professional experience, projects, "
-                "or skills. You can write in any language."
-            ),
-        }]),
-        analytics_enabled=False,
-        save_history=False,
-        api_visibility="private",
-    )
+    with gr.Blocks(title="Artur Blaya · Digital Twin", analytics_enabled=False) as demo:
+        with gr.Column(elem_id="twin-shell"):
+            gr.HTML(
+                """
+                <header class="twin-header">
+                  <div class="twin-brand">
+                    <div class="twin-monogram" aria-hidden="true">AB</div>
+                    <div>
+                      <h1>Artur Blaya</h1>
+                      <p>AI digital twin</p>
+                    </div>
+                  </div>
+                  <a class="twin-portfolio" href="https://arturblaya.com/">Portfolio <span aria-hidden="true">↗</span></a>
+                </header>
+                """
+            )
+            composer = gr.Textbox(
+                label="Message",
+                show_label=False,
+                placeholder="Ask me about my work…",
+                elem_id="twin-composer",
+                lines=1,
+                max_lines=5,
+                submit_btn=True,
+                render=False,
+            )
+            gr.ChatInterface(
+                fn=answer,
+                chatbot=gr.Chatbot(
+                    value=[{
+                        "role": "assistant",
+                        "content": (
+                            "Hi, I'm Artur's digital twin. Ask me about my professional experience, projects, "
+                            "or skills. You can write in any language."
+                        ),
+                    }],
+                    label="Conversation",
+                    show_label=False,
+                    elem_id="twin-transcript",
+                    height="clamp(15rem, calc(100dvh - 21rem), 43rem)",
+                    buttons=["copy"],
+                ),
+                textbox=composer,
+                analytics_enabled=False,
+                save_history=False,
+                api_visibility="private",
+            )
+            with gr.Row(elem_id="twin-starters"):
+                for label, question in (
+                    ("Current role", "What are you working on now?"),
+                    ("Backend experience", "What's your background in backend engineering?"),
+                    ("AI projects", "How have you used AI in your work?"),
+                ):
+                    gr.Button(label, size="sm", scale=0).click(
+                        fn=lambda text=question: text,
+                        outputs=composer,
+                        queue=False,
+                        show_progress="hidden",
+                        api_visibility="private",
+                    )
+    return demo
 
 
 def main() -> None:
@@ -153,6 +200,33 @@ def main() -> None:
         server_name=config["server"]["host"],
         server_port=config["server"]["port"],
         share=False,
+        footer_links=[],
+        css_paths=ROOT / "ui.css",
+        theme=gr.themes.Base(
+            primary_hue="blue",
+            neutral_hue="slate",
+            radius_size="lg",
+            font=["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        ).set(
+            body_background_fill="#f3f6fb",
+            body_background_fill_dark="#0d131e",
+            body_text_color_subdued="#4b607b",
+            body_text_color_subdued_dark="#a6b9d1",
+            background_fill_primary="#ffffff",
+            background_fill_primary_dark="#151e2d",
+            background_fill_secondary="#ecf2fa",
+            background_fill_secondary_dark="#202d41",
+            border_color_primary="#d6e0ed",
+            border_color_primary_dark="#324258",
+            input_background_fill="#ffffff",
+            input_background_fill_dark="#172335",
+            input_border_color_focus="#4076be",
+            input_border_color_focus_dark="#82baff",
+            button_primary_background_fill="#245a9c",
+            button_primary_background_fill_dark="#82baff",
+            button_primary_text_color="#ffffff",
+            button_primary_text_color_dark="#112237",
+        ),
     )
 
 
