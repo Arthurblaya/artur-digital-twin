@@ -58,3 +58,13 @@ Analytics SHALL publish only UTC bucket timestamps, total submissions, and estim
 - **AND** aggregate rows are retained while the public query shows at most the last 30 days
 
 Proxy access logs are outside the analytics store and may include client addresses.
+
+### Requirement: Portfolio-only chat embedding
+
+The public reverse proxy SHALL allow framing of the digital twin only by the HTTPS portfolio origins.
+
+#### Scenario: An external page embeds the chat
+
+- **WHEN** a browser navigates an iframe to the digital twin
+- **THEN** the browser permits the frame under `https://arturblaya.com` and `https://www.arturblaya.com` and blocks other origins using Content Security Policy
+- **AND** standalone visits to the chat continue to work
